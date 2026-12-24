@@ -1,0 +1,2987 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Marine Mammal Rescue patient API",
+    "version": "3.0.0",
+    "description": "Everything mmrpatients.org shows about its patients. Read only, no login, 60 requests per minute. Dates are days in British Columbia, weights are in kilograms, and null stands for \"not known\" or \"does not apply\".",
+    "contact": {
+      "url": "https://mmrpatients.org/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://mmrpatients.org/api/v3"
+    }
+  ],
+  "paths": {
+    "/patients": {
+      "get": {
+        "operationId": "listPatients",
+        "summary": "Patients, latest admission first",
+        "tags": [
+          "Patient"
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Words to find in ID, name, nickname, place found, reason for admission and who named the patient. All words must match.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "season",
+            "in": "query",
+            "description": "Slug of a season such as 2026, or \"current\". Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "description": "Slug of a species, e.g. harbour-seal. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Where the patient is now. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "in-care",
+                  "released",
+                  "transferred",
+                  "disentangled",
+                  "deceased"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "sex",
+            "in": "query",
+            "description": "Sex of the animal. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "male",
+                  "female",
+                  "unknown"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "habitat",
+            "in": "query",
+            "description": "Slug of the habitat the patient lives in. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "facility",
+            "in": "query",
+            "description": "Slug of the facility the patient was received from. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "description": "Slug of the mode of transport to the rescue centre. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "release",
+            "in": "query",
+            "description": "Slug of a release. Separate several with commas.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "critical",
+            "in": "query",
+            "description": "Only patients in critical condition (true), or all others (false).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "adoptable",
+            "in": "query",
+            "description": "Only patients with a symbolic adoption (true), or all others (false).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tracked",
+            "in": "query",
+            "description": "Only patients with a satellite tracking map (true), or all others (false).",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "admitted_from",
+            "in": "query",
+            "description": "Admitted on this day or later.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "admitted_to",
+            "in": "query",
+            "description": "Admitted on this day or earlier.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "released_from",
+            "in": "query",
+            "description": "Released on this day or later.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "released_to",
+            "in": "query",
+            "description": "Released on this day or earlier.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "description": "Changed on the website at this time or later. A day, or a time in UTC.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "What to sort by. Patients without that value come last.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "admitted_on",
+                "released_on",
+                "updated_at",
+                "name",
+                "id",
+                "days_in_care",
+                "admission_weight_kg",
+                "release_weight_kg"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Default: asc for name and id, otherwise desc.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "detail",
+            "in": "query",
+            "description": "full adds everything from the page of the patient: story, updates, weights, photos.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "full"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/components/schemas/PatientSummary"
+                          },
+                          {
+                            "$ref": "#/components/schemas/Patient"
+                          }
+                        ]
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "PV2684",
+                      "post_id": 41255,
+                      "name": "Quadra",
+                      "nickname": null,
+                      "species": {
+                        "slug": "harbour-seal",
+                        "name": "Harbour Seal"
+                      },
+                      "sex": "female",
+                      "status": "released",
+                      "is_critical": false,
+                      "seasons": [
+                        "2026"
+                      ],
+                      "days_in_care": 74,
+                      "habitat": null,
+                      "admitted_on": "2026-09-08",
+                      "found_at": "Cowichan Bay",
+                      "admission_reason": "Emaciated, Dehydrated",
+                      "admission_weight_kg": 10.5,
+                      "readmitted_on": null,
+                      "released_on": "2026-11-21",
+                      "release_site": "Salt Spring Island",
+                      "release_weight_kg": 24.8,
+                      "release": {
+                        "slug": "2026-11-21-salt-spring-island",
+                        "name": "2026/11/21 - Salt Spring Island"
+                      },
+                      "transferred_on": null,
+                      "transferred_to": null,
+                      "died_on": null,
+                      "named_by": null,
+                      "tracking_url": null,
+                      "adoption_url": null,
+                      "photo": {
+                        "url": "https://mmrpatients.org/wp-content/uploads/2026/09/2m9a0007-1024x683.jpg",
+                        "width": 1024,
+                        "height": 683,
+                        "thumbnail_url": "https://mmrpatients.org/wp-content/uploads/2026/09/2m9a0007-380x250.jpg",
+                        "description": "Photo of Quadra"
+                      },
+                      "updates_count": 0,
+                      "guestbook_entries": 0,
+                      "updated_at": "2026-11-27T03:40:55Z",
+                      "url": "https://mmrpatients.org/patient/pv2684-quadra/",
+                      "markdown_url": "https://mmrpatients.org/patient/pv2684-quadra.md",
+                      "api_url": "https://mmrpatients.org/api/v3/patients/PV2684"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 922,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/patients?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/patients/{id}": {
+      "get": {
+        "operationId": "getPatient",
+        "summary": "One patient with story, updates, weights and photos",
+        "tags": [
+          "Patient"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Patient ID such as PV2658, or the post_id",
+            "schema": {
+              "type": "string"
+            },
+            "example": "PV2658"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Patient"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "PV2658",
+                    "post_id": 40806,
+                    "name": "BeaverTail",
+                    "nickname": null,
+                    "species": {
+                      "slug": "harbour-seal",
+                      "name": "Harbour Seal"
+                    },
+                    "sex": "female",
+                    "status": "in-care",
+                    "is_critical": false,
+                    "seasons": [
+                      "2026"
+                    ],
+                    "days_in_care": 147,
+                    "habitat": {
+                      "slug": "rockfish-pool",
+                      "name": "Rockfish Pool"
+                    },
+                    "admitted_on": "2026-07-30",
+                    "found_at": "North Vancouver",
+                    "admission_reason": "Emaciated, Maternal Separation",
+                    "admission_weight_kg": 6.6,
+                    "readmitted_on": null,
+                    "released_on": null,
+                    "release_site": null,
+                    "release_weight_kg": null,
+                    "release": null,
+                    "transferred_on": null,
+                    "transferred_to": null,
+                    "died_on": null,
+                    "named_by": null,
+                    "tracking_url": null,
+                    "adoption_url": "https://vammrs.donorsupport.co/page/beavertailadopt",
+                    "photo": {
+                      "url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-1024x683.jpg",
+                      "width": 1024,
+                      "height": 683,
+                      "thumbnail_url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-380x250.jpg",
+                      "description": "Photo of BeaverTail"
+                    },
+                    "updates_count": 2,
+                    "guestbook_entries": 1,
+                    "updated_at": "2026-10-29T19:46:09Z",
+                    "url": "https://mmrpatients.org/patient/pv2658-beavertail/",
+                    "markdown_url": "https://mmrpatients.org/patient/pv2658-beavertail.md",
+                    "api_url": "https://mmrpatients.org/api/v3/patients/PV2658",
+                    "received_from": [],
+                    "original_admission_on": null,
+                    "original_weight_kg": null,
+                    "transported_by": [],
+                    "readmission": null,
+                    "progress": {
+                      "slug": "pre-release",
+                      "name": "Pre-Release Pool"
+                    },
+                    "transfer_reason": null,
+                    "transfer_comment": null,
+                    "release_comment": null,
+                    "death_comment": null,
+                    "story": null,
+                    "naming_story": null,
+                    "live_video_url": null,
+                    "weights": [],
+                    "updates": [
+                      {
+                        "date": "2026-08-20",
+                        "text": "BeaverTail is doing great and will soon be weaned onto herring!",
+                        "photo": {
+                          "url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-34-1024x683.jpg",
+                          "width": 1024,
+                          "height": 683,
+                          "thumbnail_url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-34-380x250.jpg",
+                          "description": "Photo of BeaverTail"
+                        },
+                        "video_url": null
+                      },
+                      {
+                        "date": "2026-08-03",
+                        "text": "BeaverTail is settling in to life at the rescue centre and doing well!",
+                        "photo": {
+                          "url": "https://mmrpatients.org/wp-content/uploads/2026/08/beavertail-1024x683.jpg",
+                          "width": 1024,
+                          "height": 683,
+                          "thumbnail_url": "https://mmrpatients.org/wp-content/uploads/2026/08/beavertail-380x250.jpg",
+                          "description": "Photo of BeaverTail"
+                        },
+                        "video_url": null
+                      }
+                    ],
+                    "photos": [
+                      {
+                        "url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-1024x683.jpg",
+                        "width": 1024,
+                        "height": 683,
+                        "thumbnail_url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-380x250.jpg",
+                        "description": "Photo of BeaverTail"
+                      },
+                      {
+                        "url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-1-1024x683.jpg",
+                        "width": 1024,
+                        "height": 683,
+                        "thumbnail_url": "https://mmrpatients.org/wp-content/uploads/2026/07/beavertail-1-380x250.jpg",
+                        "description": "Photo of BeaverTail"
+                      }
+                    ],
+                    "release_photos": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/seasons": {
+      "get": {
+        "operationId": "listSeasons",
+        "summary": "Seasons with their numbers, latest first",
+        "tags": [
+          "Season"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SeasonSummary"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "2026",
+                      "name": "2026",
+                      "is_current": true,
+                      "description": null,
+                      "patients": {
+                        "total": 87,
+                        "in_care": 2,
+                        "released": 71,
+                        "transferred": 0,
+                        "disentangled": 0,
+                        "deceased": 14
+                      },
+                      "species": [
+                        {
+                          "slug": "harbour-seal",
+                          "name": "Harbour Seal",
+                          "patients": 84
+                        },
+                        {
+                          "slug": "california-sea-lion",
+                          "name": "California Sea Lion",
+                          "patients": 2
+                        }
+                      ],
+                      "url": "https://mmrpatients.org/list/",
+                      "markdown_url": "https://mmrpatients.org/season/2026.md",
+                      "api_url": "https://mmrpatients.org/api/v3/seasons/2026"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 9,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/seasons?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/seasons/{id}": {
+      "get": {
+        "operationId": "getSeason",
+        "summary": "One season, with statistics",
+        "tags": [
+          "Season"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Slug such as 2026, or \"current\"",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Season"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "2026",
+                    "name": "2026",
+                    "is_current": true,
+                    "description": null,
+                    "patients": {
+                      "total": 87,
+                      "in_care": 2,
+                      "released": 71,
+                      "transferred": 0,
+                      "disentangled": 0,
+                      "deceased": 14
+                    },
+                    "species": [
+                      {
+                        "slug": "harbour-seal",
+                        "name": "Harbour Seal",
+                        "patients": 84
+                      },
+                      {
+                        "slug": "california-sea-lion",
+                        "name": "California Sea Lion",
+                        "patients": 2
+                      }
+                    ],
+                    "statistics": [
+                      {
+                        "title": "Heavyweights",
+                        "measure": "Weight at release",
+                        "unit": "kg",
+                        "patients": [
+                          {
+                            "place": 1,
+                            "id": "PV2639",
+                            "name": "Wolfe",
+                            "value": 33.95
+                          },
+                          {
+                            "place": 2,
+                            "id": "PV2679",
+                            "name": "Saltspring",
+                            "value": 33.7
+                          }
+                        ]
+                      },
+                      {
+                        "title": "Lightweights",
+                        "measure": "Weight at admission",
+                        "unit": "kg",
+                        "patients": [
+                          {
+                            "place": 1,
+                            "id": "PV2631",
+                            "name": "Toonie",
+                            "value": 5.1
+                          },
+                          {
+                            "place": 2,
+                            "id": "PV2661",
+                            "name": "Rick Mercer",
+                            "value": 5.7
+                          }
+                        ]
+                      }
+                    ],
+                    "url": "https://mmrpatients.org/list/",
+                    "markdown_url": "https://mmrpatients.org/season/2026.md",
+                    "api_url": "https://mmrpatients.org/api/v3/seasons/2026"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/species": {
+      "get": {
+        "operationId": "listSpecies",
+        "summary": "Species, by name",
+        "tags": [
+          "Species"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Species"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "california-sea-lion",
+                      "name": "California Sea Lion",
+                      "description": null,
+                      "scientific_name": "Zalophus californianus",
+                      "patients": 6,
+                      "url": "https://mmrpatients.org/species/california-sea-lion/",
+                      "api_url": "https://mmrpatients.org/api/v3/species/california-sea-lion",
+                      "patients_url": "https://mmrpatients.org/api/v3/patients?species=california-sea-lion"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 9,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/species?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/species/{id}": {
+      "get": {
+        "operationId": "getSpecies",
+        "summary": "One species",
+        "tags": [
+          "Species"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list",
+            "schema": {
+              "type": "string"
+            },
+            "example": "harbour-seal"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Species"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "harbour-seal",
+                    "name": "Harbour Seal",
+                    "description": null,
+                    "scientific_name": "Phoca vitulina",
+                    "patients": 900,
+                    "url": "https://mmrpatients.org/species/harbour-seal/",
+                    "api_url": "https://mmrpatients.org/api/v3/species/harbour-seal",
+                    "patients_url": "https://mmrpatients.org/api/v3/patients?species=harbour-seal"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/habitats": {
+      "get": {
+        "operationId": "listHabitats",
+        "summary": "Pools and other habitats, by name",
+        "tags": [
+          "Habitat"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Habitat"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "antechamber",
+                      "name": "Ante-chamber (Harbour & Ellie)",
+                      "description": null,
+                      "patients": 0,
+                      "url": "https://mmrpatients.org/habitat/antechamber/",
+                      "api_url": "https://mmrpatients.org/api/v3/habitats/antechamber",
+                      "patients_url": "https://mmrpatients.org/api/v3/patients?habitat=antechamber"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 18,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/habitats?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/habitats/{id}": {
+      "get": {
+        "operationId": "getHabitat",
+        "summary": "One habitat",
+        "tags": [
+          "Habitat"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list",
+            "schema": {
+              "type": "string"
+            },
+            "example": "rockfish-pool"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Habitat"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "rockfish-pool",
+                    "name": "Rockfish Pool",
+                    "description": "This is a large pre-release pool that houses many patients. Animals that have already demonstrated that they can eat fish on their own are placed in a larger pool like this where they can learn how to compete for fish and socialize with other harbour seals.",
+                    "patients": 2,
+                    "url": "https://mmrpatients.org/habitat/rockfish-pool/",
+                    "api_url": "https://mmrpatients.org/api/v3/habitats/rockfish-pool",
+                    "patients_url": "https://mmrpatients.org/api/v3/patients?habitat=rockfish-pool"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/facilities": {
+      "get": {
+        "operationId": "listFacilities",
+        "summary": "Facilities patients were received from, by name",
+        "tags": [
+          "Facility"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Facility"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "bcspca",
+                      "name": "BCSPCA",
+                      "description": null,
+                      "patients": 2,
+                      "url": "https://mmrpatients.org/facility/bcspca/",
+                      "api_url": "https://mmrpatients.org/api/v3/facilities/bcspca",
+                      "patients_url": "https://mmrpatients.org/api/v3/patients?facility=bcspca"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 5,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/facilities?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/facilities/{id}": {
+      "get": {
+        "operationId": "getFacility",
+        "summary": "One facility",
+        "tags": [
+          "Facility"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list",
+            "schema": {
+              "type": "string"
+            },
+            "example": "iwncc"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Facility"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "iwncc",
+                    "name": "IWNCC",
+                    "description": "Island Wildlife Natural Care Centre, Salt Spring Island",
+                    "patients": 297,
+                    "url": "https://mmrpatients.org/facility/iwncc/",
+                    "api_url": "https://mmrpatients.org/api/v3/facilities/iwncc",
+                    "patients_url": "https://mmrpatients.org/api/v3/patients?facility=iwncc"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/transports": {
+      "get": {
+        "operationId": "listTransports",
+        "summary": "Modes of transport to the rescue centre, by name",
+        "tags": [
+          "Transport"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Transport"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "air-nootka",
+                      "name": "Air Nootka",
+                      "description": null,
+                      "patients": 1,
+                      "url": "https://mmrpatients.org/transport/air-nootka/",
+                      "api_url": "https://mmrpatients.org/api/v3/transports/air-nootka",
+                      "patients_url": "https://mmrpatients.org/api/v3/patients?transport=air-nootka"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 13,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/transports?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/transports/{id}": {
+      "get": {
+        "operationId": "getTransport",
+        "summary": "One mode of transport",
+        "tags": [
+          "Transport"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list",
+            "schema": {
+              "type": "string"
+            },
+            "example": "bc-ferries"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Transport"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "bc-ferries",
+                    "name": "BC Ferries",
+                    "description": null,
+                    "patients": 11,
+                    "url": "https://mmrpatients.org/transport/bc-ferries/",
+                    "api_url": "https://mmrpatients.org/api/v3/transports/bc-ferries",
+                    "patients_url": "https://mmrpatients.org/api/v3/patients?transport=bc-ferries"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/releases": {
+      "get": {
+        "operationId": "listReleases",
+        "summary": "Releases, latest first",
+        "tags": [
+          "Release"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Items per answer, 1 to 100. Default 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Items to skip. Default 0.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Release"
+                      }
+                    },
+                    "pagination": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pagination"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "2026-12-21-tsawwassen-beach",
+                      "name": "2026/12/21 - Tsawwassen Beach",
+                      "description": null,
+                      "date": "2026-12-21",
+                      "site": "Tsawwassen Beach",
+                      "patients": 3,
+                      "url": "https://mmrpatients.org/release/2026-12-21-tsawwassen-beach/",
+                      "api_url": "https://mmrpatients.org/api/v3/releases/2026-12-21-tsawwassen-beach",
+                      "patients_url": "https://mmrpatients.org/api/v3/patients?release=2026-12-21-tsawwassen-beach"
+                    }
+                  ],
+                  "pagination": {
+                    "total": 201,
+                    "limit": 1,
+                    "offset": 0,
+                    "next": "https://mmrpatients.org/api/v3/releases?limit=1&offset=1",
+                    "previous": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/releases/{id}": {
+      "get": {
+        "operationId": "getRelease",
+        "summary": "One release",
+        "tags": [
+          "Release"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-21-tsawwassen-beach"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Release"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "2026-12-21-tsawwassen-beach",
+                    "name": "2026/12/21 - Tsawwassen Beach",
+                    "description": null,
+                    "date": "2026-12-21",
+                    "site": "Tsawwassen Beach",
+                    "patients": 3,
+                    "url": "https://mmrpatients.org/release/2026-12-21-tsawwassen-beach/",
+                    "api_url": "https://mmrpatients.org/api/v3/releases/2026-12-21-tsawwassen-beach",
+                    "patients_url": "https://mmrpatients.org/api/v3/patients?release=2026-12-21-tsawwassen-beach"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PatientSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Patient ID, e.g. PV2658"
+          },
+          "post_id": {
+            "type": "integer",
+            "description": "Number of the patient's page on the website. Also works in the address instead of the ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name given at the rescue centre"
+          },
+          "nickname": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Second name, if there is one"
+          },
+          "species": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Species of the animal"
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "male",
+              "female",
+              null
+            ],
+            "description": "null if not known"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in-care",
+              "released",
+              "transferred",
+              "disentangled",
+              "deceased"
+            ],
+            "description": "Where the patient is now. \"disentangled\" animals were freed on site and never came into care"
+          },
+          "is_critical": {
+            "type": "boolean",
+            "description": "Whether the patient is marked as being in critical condition"
+          },
+          "seasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs of the seasons, latest first. More than one if the patient came back"
+          },
+          "days_in_care": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Counts up to today while the patient is in care. null if a date is missing, and for disentangled animals"
+          },
+          "habitat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pool the patient lives in. Only for patients in care"
+          },
+          "admitted_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of admission"
+          },
+          "found_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place where the animal was found"
+          },
+          "admission_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Reason for admission"
+          },
+          "admission_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at admission"
+          },
+          "readmitted_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of the second admission, for patients that came back"
+          },
+          "released_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of release"
+          },
+          "release_site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place of release"
+          },
+          "release_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at release"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Release event, often with several animals"
+          },
+          "transferred_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day the patient moved to another facility"
+          },
+          "transferred_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Facility the patient moved to"
+          },
+          "died_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of death"
+          },
+          "named_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Person or group that is recognized with the name"
+          },
+          "tracking_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Satellite tracking map"
+          },
+          "adoption_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Page for a symbolic adoption"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Photo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Main photo"
+          },
+          "updates_count": {
+            "type": "integer",
+            "description": "Number of updates. The updates themselves are in the complete patient"
+          },
+          "guestbook_entries": {
+            "type": "integer",
+            "description": "Number of guestbook entries. Their text is only on the website"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last change, in UTC"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "markdown_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The same page as plain Markdown, for AI assistants"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The complete patient in this API"
+          }
+        },
+        "required": [
+          "id",
+          "post_id",
+          "name",
+          "nickname",
+          "species",
+          "sex",
+          "status",
+          "is_critical",
+          "seasons",
+          "days_in_care",
+          "habitat",
+          "admitted_on",
+          "found_at",
+          "admission_reason",
+          "admission_weight_kg",
+          "readmitted_on",
+          "released_on",
+          "release_site",
+          "release_weight_kg",
+          "release",
+          "transferred_on",
+          "transferred_to",
+          "died_on",
+          "named_by",
+          "tracking_url",
+          "adoption_url",
+          "photo",
+          "updates_count",
+          "guestbook_entries",
+          "updated_at",
+          "url",
+          "markdown_url",
+          "api_url"
+        ]
+      },
+      "Patient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Patient ID, e.g. PV2658"
+          },
+          "post_id": {
+            "type": "integer",
+            "description": "Number of the patient's page on the website. Also works in the address instead of the ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name given at the rescue centre"
+          },
+          "nickname": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Second name, if there is one"
+          },
+          "species": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Species of the animal"
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "male",
+              "female",
+              null
+            ],
+            "description": "null if not known"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in-care",
+              "released",
+              "transferred",
+              "disentangled",
+              "deceased"
+            ],
+            "description": "Where the patient is now. \"disentangled\" animals were freed on site and never came into care"
+          },
+          "is_critical": {
+            "type": "boolean",
+            "description": "Whether the patient is marked as being in critical condition"
+          },
+          "seasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs of the seasons, latest first. More than one if the patient came back"
+          },
+          "days_in_care": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Counts up to today while the patient is in care. null if a date is missing, and for disentangled animals"
+          },
+          "habitat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pool the patient lives in. Only for patients in care"
+          },
+          "admitted_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of admission"
+          },
+          "found_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place where the animal was found"
+          },
+          "admission_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Reason for admission"
+          },
+          "admission_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at admission"
+          },
+          "readmitted_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of the second admission, for patients that came back"
+          },
+          "released_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of release"
+          },
+          "release_site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place of release"
+          },
+          "release_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at release"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Release event, often with several animals"
+          },
+          "transferred_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day the patient moved to another facility"
+          },
+          "transferred_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Facility the patient moved to"
+          },
+          "died_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of death"
+          },
+          "named_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Person or group that is recognized with the name"
+          },
+          "tracking_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Satellite tracking map"
+          },
+          "adoption_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Page for a symbolic adoption"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Photo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Main photo"
+          },
+          "updates_count": {
+            "type": "integer",
+            "description": "Number of updates. The updates themselves are in the complete patient"
+          },
+          "guestbook_entries": {
+            "type": "integer",
+            "description": "Number of guestbook entries. Their text is only on the website"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last change, in UTC"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "markdown_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The same page as plain Markdown, for AI assistants"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The complete patient in this API"
+          },
+          "received_from": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "description": "Facilities that cared for the patient before"
+          },
+          "original_admission_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Admission at that facility"
+          },
+          "original_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at that facility"
+          },
+          "transported_by": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "description": "Modes of transport to the rescue centre"
+          },
+          "readmission": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Readmission"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Second stay, for patients that came back"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stage of rehabilitation, only for harbour seals in care"
+          },
+          "transfer_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the patient was transferred"
+          },
+          "transfer_comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Note about the transfer"
+          },
+          "release_comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Note about the release"
+          },
+          "death_comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Note about the death"
+          },
+          "story": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Introduction of the patient"
+          },
+          "naming_story": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How the name came to be"
+          },
+          "live_video_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Live video of the patient"
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Weight"
+            },
+            "description": "Weight over time. Empty if there is only the weight at admission"
+          },
+          "updates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Update"
+            },
+            "description": "News about the patient, latest first"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Photo"
+            },
+            "description": "Photos from the gallery"
+          },
+          "release_photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Photo"
+            },
+            "description": "Photos of the release"
+          }
+        },
+        "required": [
+          "id",
+          "post_id",
+          "name",
+          "nickname",
+          "species",
+          "sex",
+          "status",
+          "is_critical",
+          "seasons",
+          "days_in_care",
+          "habitat",
+          "admitted_on",
+          "found_at",
+          "admission_reason",
+          "admission_weight_kg",
+          "readmitted_on",
+          "released_on",
+          "release_site",
+          "release_weight_kg",
+          "release",
+          "transferred_on",
+          "transferred_to",
+          "died_on",
+          "named_by",
+          "tracking_url",
+          "adoption_url",
+          "photo",
+          "updates_count",
+          "guestbook_entries",
+          "updated_at",
+          "url",
+          "markdown_url",
+          "api_url",
+          "received_from",
+          "original_admission_on",
+          "original_weight_kg",
+          "transported_by",
+          "readmission",
+          "progress",
+          "transfer_reason",
+          "transfer_comment",
+          "release_comment",
+          "death_comment",
+          "story",
+          "naming_story",
+          "live_video_url",
+          "weights",
+          "updates",
+          "photos",
+          "release_photos"
+        ]
+      },
+      "Group": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "Photo": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Large version"
+          },
+          "width": {
+            "type": "integer",
+            "description": "Width of the large version in pixels"
+          },
+          "height": {
+            "type": "integer",
+            "description": "Height of the large version in pixels"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Small version"
+          },
+          "description": {
+            "type": "string",
+            "description": "Text for people who cannot see the photo"
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height",
+          "thumbnail_url",
+          "description"
+        ]
+      },
+      "Weight": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of weighing"
+          },
+          "weight_kg": {
+            "type": "number",
+            "description": "Weight on that day"
+          }
+        },
+        "required": [
+          "date",
+          "weight_kg"
+        ]
+      },
+      "Update": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of the update"
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text of the update"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Photo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Photo of the update"
+          },
+          "video_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Video, usually on YouTube"
+          }
+        },
+        "required": [
+          "date",
+          "text",
+          "photo",
+          "video_url"
+        ]
+      },
+      "Readmission": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Day of the second admission"
+          },
+          "found_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place where the animal was found again"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Reason for the second admission"
+          },
+          "weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at the second admission"
+          },
+          "days_in_care": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Length of the second stay"
+          }
+        },
+        "required": [
+          "date",
+          "found_at",
+          "reason",
+          "weight_kg",
+          "days_in_care"
+        ]
+      },
+      "SeasonSummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "is_current": {
+            "type": "boolean",
+            "description": "Whether this is the season \"current\" stands for"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "$ref": "#/components/schemas/SeasonCounts",
+            "description": "Number of patients by status"
+          },
+          "species": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpeciesCount"
+            },
+            "description": "Number of patients by species, most common first"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "markdown_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The season as plain Markdown, for AI assistants"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The season with statistics in this API"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "is_current",
+          "description",
+          "patients",
+          "species",
+          "url",
+          "markdown_url",
+          "api_url"
+        ]
+      },
+      "Season": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "is_current": {
+            "type": "boolean",
+            "description": "Whether this is the season \"current\" stands for"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "$ref": "#/components/schemas/SeasonCounts",
+            "description": "Number of patients by status"
+          },
+          "species": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpeciesCount"
+            },
+            "description": "Number of patients by species, most common first"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "markdown_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The season as plain Markdown, for AI assistants"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The season with statistics in this API"
+          },
+          "statistics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ranking"
+            },
+            "description": "Top ten lists of released, transferred and current patients"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "is_current",
+          "description",
+          "patients",
+          "species",
+          "url",
+          "markdown_url",
+          "api_url",
+          "statistics"
+        ]
+      },
+      "SeasonCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "All patients of the season"
+          },
+          "in_care": {
+            "type": "integer",
+            "description": "Still in care"
+          },
+          "released": {
+            "type": "integer",
+            "description": "Released"
+          },
+          "transferred": {
+            "type": "integer",
+            "description": "Moved to another facility"
+          },
+          "disentangled": {
+            "type": "integer",
+            "description": "Freed on site, never in care"
+          },
+          "deceased": {
+            "type": "integer",
+            "description": "Died"
+          }
+        },
+        "required": [
+          "total",
+          "in_care",
+          "released",
+          "transferred",
+          "disentangled",
+          "deceased"
+        ]
+      },
+      "SpeciesCount": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "patients": {
+            "type": "integer",
+            "description": "Patients of this species in the season"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "patients"
+        ]
+      },
+      "Ranking": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title to show, e.g. Heavyweights"
+          },
+          "measure": {
+            "type": "string",
+            "description": "What is compared, e.g. Weight at release"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Unit of the values, e.g. kg"
+          },
+          "patients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedPatient"
+            },
+            "description": "Patients, first place first"
+          }
+        },
+        "required": [
+          "title",
+          "measure",
+          "unit",
+          "patients"
+        ]
+      },
+      "RankedPatient": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "integer",
+            "description": "Patients with the same value share a place"
+          },
+          "id": {
+            "type": "string",
+            "description": "Patient ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the patient"
+          },
+          "value": {
+            "type": "number",
+            "description": "Weight or number of days, see unit"
+          }
+        },
+        "required": [
+          "place",
+          "id",
+          "name",
+          "value"
+        ]
+      },
+      "Species": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "type": "integer",
+            "description": "Number of patients"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "This item in the API"
+          },
+          "patients_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "List of these patients in the API"
+          },
+          "scientific_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Scientific name"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "patients",
+          "url",
+          "api_url",
+          "patients_url",
+          "scientific_name"
+        ]
+      },
+      "Habitat": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "type": "integer",
+            "description": "Number of patients"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "This item in the API"
+          },
+          "patients_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "List of these patients in the API"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "patients",
+          "url",
+          "api_url",
+          "patients_url"
+        ]
+      },
+      "Facility": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "type": "integer",
+            "description": "Number of patients"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "This item in the API"
+          },
+          "patients_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "List of these patients in the API"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "patients",
+          "url",
+          "api_url",
+          "patients_url"
+        ]
+      },
+      "Transport": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "type": "integer",
+            "description": "Number of patients"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "This item in the API"
+          },
+          "patients_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "List of these patients in the API"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "patients",
+          "url",
+          "api_url",
+          "patients_url"
+        ]
+      },
+      "Release": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Use it in filters and addresses"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name to show"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text from the website"
+          },
+          "patients": {
+            "type": "integer",
+            "description": "Number of patients"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Page on the website"
+          },
+          "api_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "This item in the API"
+          },
+          "patients_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "List of these patients in the API"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of the release"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place of the release"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "patients",
+          "url",
+          "api_url",
+          "patients_url",
+          "date",
+          "site"
+        ]
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Items that match, on all pages"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Items per answer"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Items skipped"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Next page. null on the last one"
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Previous page. null on the first one"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "next",
+          "previous"
+        ]
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "What went wrong. After \"too many requests\" (429), wait as many seconds as the Retry-After header says.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "description": "Same as the HTTP status"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_parameter",
+                        "not_found",
+                        "method_not_allowed",
+                        "too_many_requests"
+                      ],
+                      "description": "For programs"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "For people"
+                    },
+                    "documentation": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Where to read more"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "code",
+                    "message",
+                    "documentation"
+                  ]
+                }
+              }
+            },
+            "example": {
+              "error": {
+                "status": 400,
+                "code": "invalid_parameter",
+                "message": "\"limit\" must be a whole number from 1 to 100.",
+                "documentation": "https://mmrpatients.org/api/v3/openapi.json"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

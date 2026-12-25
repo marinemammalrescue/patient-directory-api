@@ -432,7 +432,7 @@
                     "seasons": [
                       "2026"
                     ],
-                    "days_in_care": 147,
+                    "days_in_care": 148,
                     "habitat": {
                       "slug": "rockfish-pool",
                       "name": "Rockfish Pool"
@@ -469,6 +469,7 @@
                     "original_admission_on": null,
                     "original_weight_kg": null,
                     "transported_by": [],
+                    "previous_release": null,
                     "readmission": null,
                     "progress": {
                       "slug": "pre-release",
@@ -1585,7 +1586,7 @@
               "integer",
               "null"
             ],
-            "description": "Counts up to today while the patient is in care. null if a date is missing, and for disentangled animals"
+            "description": "Counts up to today while the patient is in care. For patients that came back, both stays together. null if a date is missing, and for disentangled animals"
           },
           "habitat": {
             "anyOf": [
@@ -1641,7 +1642,7 @@
               "null"
             ],
             "format": "date",
-            "description": "Day of release"
+            "description": "Day of release. For patients that came back, only the second release: the first one is in the complete patient, as previous_release"
           },
           "release_site": {
             "type": [
@@ -1862,7 +1863,7 @@
               "integer",
               "null"
             ],
-            "description": "Counts up to today while the patient is in care. null if a date is missing, and for disentangled animals"
+            "description": "Counts up to today while the patient is in care. For patients that came back, both stays together. null if a date is missing, and for disentangled animals"
           },
           "habitat": {
             "anyOf": [
@@ -1918,7 +1919,7 @@
               "null"
             ],
             "format": "date",
-            "description": "Day of release"
+            "description": "Day of release. For patients that came back, only the second release: the first one is in the complete patient, as previous_release"
           },
           "release_site": {
             "type": [
@@ -2059,6 +2060,17 @@
             },
             "description": "Modes of transport to the rescue centre"
           },
+          "previous_release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousRelease"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First release, for patients that came back"
+          },
           "readmission": {
             "anyOf": [
               {
@@ -2198,6 +2210,7 @@
           "original_admission_on",
           "original_weight_kg",
           "transported_by",
+          "previous_release",
           "readmission",
           "progress",
           "transfer_reason",
@@ -2328,6 +2341,66 @@
           "text",
           "photo",
           "video_url"
+        ]
+      },
+      "PreviousRelease": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Day of the first release"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Place of the first release"
+          },
+          "weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Weight at the first release"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Group"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Release event, often with several animals"
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Note about the first release"
+          },
+          "days_in_care": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Length of the first stay"
+          }
+        },
+        "required": [
+          "date",
+          "site",
+          "weight_kg",
+          "release",
+          "comment",
+          "days_in_care"
         ]
       },
       "Readmission": {

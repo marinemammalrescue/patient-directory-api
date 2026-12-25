@@ -153,7 +153,7 @@ Long lists are cut to 2 entries here.
     "seasons": [
       "2026"
     ],
-    "days_in_care": 147,
+    "days_in_care": 148,
     "habitat": {
       "slug": "rockfish-pool",
       "name": "Rockfish Pool"
@@ -190,6 +190,7 @@ Long lists are cut to 2 entries here.
     "original_admission_on": null,
     "original_weight_kg": null,
     "transported_by": [],
+    "previous_release": null,
     "readmission": null,
     "progress": {
       "slug": "pre-release",
@@ -785,14 +786,14 @@ Every field is always there. `null` means "not known" or "does not apply".
 | `status` | string | Where the patient is now. "disentangled" animals were freed on site and never came into care. One of: `in-care`, `released`, `transferred`, `disentangled`, `deceased`. |
 | `is_critical` | boolean | Whether the patient is marked as being in critical condition. |
 | `seasons` | list of string | Slugs of the seasons, latest first. More than one if the patient came back. |
-| `days_in_care` | integer or null | Counts up to today while the patient is in care. null if a date is missing, and for disentangled animals. |
+| `days_in_care` | integer or null | Counts up to today while the patient is in care. For patients that came back, both stays together. null if a date is missing, and for disentangled animals. |
 | `habitat` | [Group](#group) or null | Pool the patient lives in. Only for patients in care. |
 | `admitted_on` | date or null | Day of admission. |
 | `found_at` | string or null | Place where the animal was found. |
 | `admission_reason` | string or null | Reason for admission. |
 | `admission_weight_kg` | number or null | Weight at admission. |
 | `readmitted_on` | date or null | Day of the second admission, for patients that came back. |
-| `released_on` | date or null | Day of release. |
+| `released_on` | date or null | Day of release. For patients that came back, only the second release: the first one is in the complete patient, as previous_release. |
 | `release_site` | string or null | Place of release. |
 | `release_weight_kg` | number or null | Weight at release. |
 | `release` | [Group](#group) or null | Release event, often with several animals. |
@@ -823,14 +824,14 @@ Every field is always there. `null` means "not known" or "does not apply".
 | `status` | string | Where the patient is now. "disentangled" animals were freed on site and never came into care. One of: `in-care`, `released`, `transferred`, `disentangled`, `deceased`. |
 | `is_critical` | boolean | Whether the patient is marked as being in critical condition. |
 | `seasons` | list of string | Slugs of the seasons, latest first. More than one if the patient came back. |
-| `days_in_care` | integer or null | Counts up to today while the patient is in care. null if a date is missing, and for disentangled animals. |
+| `days_in_care` | integer or null | Counts up to today while the patient is in care. For patients that came back, both stays together. null if a date is missing, and for disentangled animals. |
 | `habitat` | [Group](#group) or null | Pool the patient lives in. Only for patients in care. |
 | `admitted_on` | date or null | Day of admission. |
 | `found_at` | string or null | Place where the animal was found. |
 | `admission_reason` | string or null | Reason for admission. |
 | `admission_weight_kg` | number or null | Weight at admission. |
 | `readmitted_on` | date or null | Day of the second admission, for patients that came back. |
-| `released_on` | date or null | Day of release. |
+| `released_on` | date or null | Day of release. For patients that came back, only the second release: the first one is in the complete patient, as previous_release. |
 | `release_site` | string or null | Place of release. |
 | `release_weight_kg` | number or null | Weight at release. |
 | `release` | [Group](#group) or null | Release event, often with several animals. |
@@ -851,6 +852,7 @@ Every field is always there. `null` means "not known" or "does not apply".
 | `original_admission_on` | date or null | Admission at that facility. |
 | `original_weight_kg` | number or null | Weight at that facility. |
 | `transported_by` | list of [Group](#group) | Modes of transport to the rescue centre. |
+| `previous_release` | [PreviousRelease](#previousrelease) or null | First release, for patients that came back. |
 | `readmission` | [Readmission](#readmission) or null | Second stay, for patients that came back. |
 | `progress` | [Group](#group) or null | Stage of rehabilitation, only for harbour seals in care. |
 | `transfer_reason` | string or null | Why the patient was transferred. |
@@ -897,6 +899,17 @@ Every field is always there. `null` means "not known" or "does not apply".
 | `text` | string or null | Text of the update. |
 | `photo` | [Photo](#photo) or null | Photo of the update. |
 | `video_url` | URL or null | Video, usually on YouTube. |
+
+### PreviousRelease
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `date` | date or null | Day of the first release. |
+| `site` | string or null | Place of the first release. |
+| `weight_kg` | number or null | Weight at the first release. |
+| `release` | [Group](#group) or null | Release event, often with several animals. |
+| `comment` | string or null | Note about the first release. |
+| `days_in_care` | integer or null | Length of the first stay. |
 
 ### Readmission
 
